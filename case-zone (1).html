@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CaseZone — Открытие кейсов Standoff 2</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: linear-gradient(160deg, #2b0505 0%, #4a0d0d 45%, #5c1500 100%);
+    min-height: 100vh;
+    color: #fff;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: rgba(0,0,0,0.35);
+    border-bottom: 2px solid #ff7a1a;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .logo {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #ff4d00, #ffb800);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+  }
+
+  .top-controls { display: flex; align-items: center; gap: 12px; }
+
+  .balance {
+    background: rgba(255,122,26,0.15);
+    border: 1px solid #ff7a1a;
+    border-radius: 20px;
+    padding: 8px 18px;
+    font-weight: 700;
+    color: #ffd27a;
+    white-space: nowrap;
+  }
+
+  .btn-promo {
+    background: linear-gradient(90deg, #ff4d00, #ffb800);
+    border: none;
+    border-radius: 20px;
+    padding: 9px 18px;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-promo:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255,122,26,.45); }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+  }
+
+  h1 { text-align: center; margin-bottom: 6px; font-size: 30px; }
+  .subtitle { text-align: center; color: #ffcf9e; margin-bottom: 30px; }
+
+  .cases {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+  }
+
+  .case-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(0,0,0,0.25));
+    border: 2px solid rgba(255,122,26,0.5);
+    border-radius: 16px;
+    padding: 22px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .case-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(255,90,0,.35);
+  }
+
+  .case-emoji { font-size: 64px; line-height: 1; }
+
+  .case-name { font-size: 20px; font-weight: 800; letter-spacing: .5px; }
+
+  .case-price {
+    font-weight: 700;
+    color: #ffd27a;
+  }
+
+  .case-drops { font-size: 12.5px; color: #ffc9a0; line-height: 1.6; min-height: 60px; }
+
+  .btn-open {
+    margin-top: auto;
+    background: linear-gradient(90deg, #e63900, #ff7a1a, #ffb800);
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    transition: transform .15s, filter .15s;
+  }
+  .btn-open:hover { transform: scale(1.03); filter: brightness(1.1); }
+  .btn-open:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* Рулетка */
+  #roulette-section { display: none; text-align: center; margin-top: 36px; }
+
+  .roulette-window {
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
+    height: 120px;
+    overflow: hidden;
+    border: 2px solid #ff7a1a;
+    border-radius: 12px;
+    background: rgba(0,0,0,.4);
+  }
+  .roulette-window::before,
+  .roulette-window::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 90px;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .roulette-window::before { left: 0;  background: linear-gradient(90deg, rgba(20,3,3,.95), transparent); }
+  .roulette-window::after  { right: 0; background: linear-gradient(-90deg, rgba(20,3,3,.95), transparent); }
+
+  .roulette-marker {
+    position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    width: 3px;
+    margin-left: -1.5px;
+    background: #ffd94d;
+    z-index: 10;
+    box-shadow: 0 0 12px 2px rgba(255,217,77,.9);
+  }
+
+  .roulette-track { display: flex; align-items: center; height: 100%; }
+
+  .spin-item {
+    flex: 0 0 110px;
+    height: 92px;
+    margin: 0 6px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 30px;
+    font-weight: 700;
+  }
+  .spin-item span.name { font-size: 10.5px; padding: 0 4px; }
+
+  .r-common      { background: linear-gradient(160deg, #3a3f4b, #23262d); border: 2px solid #7a8290; }
+  .r-rare        { background: linear-gradient(160deg, #1e4f8f, #14305c); border: 2px solid #4fa3ff; }
+  .r-epic        { background: linear-gradient(160deg, #6a2fb5, #3c1a6e); border: 2px solid #b26bff; }
+  .r-legendary   { background: linear-gradient(160deg, #c98a00, #8a5a00); border: 2px solid #ffd24d; }
+  .r-ancient     { background: linear-gradient(160deg, #a11515, #5c0a0a); border: 2px solid #ff4d4d;
+                   box-shadow: 0 0 18px rgba(255,77,77,.55); }
+
+  /* Результат */
+  #result { margin-top: 24px; display: none; }
+  .result-box {
+    display: inline-block;
+    padding: 18px 34px;
+    border-radius: 14px;
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .result-box button { display: block; margin: 12px auto 0; }
+
+  /* Инвентарь */
+  #inventory-section { margin-top: 40px; }
+  .inv-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+  .inv-item {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 120px;
+  }
+  .inv-item small { font-weight: 400; color: #ffd9b0; }
+  .inv-sell {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.35);
+    color: #fff;
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .inv-sell:hover { background: rgba(255,122,26,.4); }
+
+  /* Модалка промокодов */
+  #promo-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  #promo-overlay.open { display: flex; }
+
+  .promo-modal {
+    background: linear-gradient(180deg, #3a0d0d, #260707);
+    border: 2px solid #ff7a1a;
+    border-radius: 16px;
+    padding: 28px;
+    width: min(420px, 90vw);
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+  .promo-modal h2 {
+    margin-bottom: 6px;
+    background: linear-gradient(90deg, #ff4d00, #ffb800);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .promo-modal p { color: #ffcf9e; font-size: 13.5px; margin-bottom: 18px; }
+
+  .promo-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,122,26,.6);
+    background: rgba(0,0,0,.4);
+    color: #fff;
+    font-size: 16px;
+    text-align: center;
+    outline: none;
+    letter-spacing: 1px;
+  }
+  .promo-input:focus { border-color: #ffb800; }
+
+  .promo-btn {
+    margin-top: 14px;
+    width: 100%;
+    background: linear-gradient(90deg, #ff4d00, #ffb800);
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+  }
+  .promo-btn:hover { filter: brightness(1.1); }
+
+  #promo-message { margin-top: 14px; font-size: 14px; min-height: 20px; font-weight: 700; }
+  #promo-message.ok  { color: #7dff9a; }
+  #promo-message.err { color: #ff7a7a; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CaseZone</div>
+  <div class="top-controls">
+    <button class="btn-promo" id="btn-promo">🎁 Промокод</button>
+    <div class="balance">💰 Баланс: <span id="balance">1000</span> голды</div>
+  </div>
+</header>
+
+<main>
+  <h1>Открывай кейсы — забирай скины!</h1>
+  <p class="subtitle">Скины из Standoff 2. Крути рулетку и удачи 🍀</p>
+
+  <div class="cases" id="cases"></div>
+
+  <section id="roulette-section">
+    <div class="roulette-window">
+      <div class="roulette-marker"></div>
+      <div class="roulette-track" id="roulette-track"></div>
+    </div>
+    <div id="result">
+      <div class="result-box" id="result-box"></div>
+    </div>
+  </section>
+
+  <section id="inventory-section">
+    <h2>🎒 Инвентарь</h2>
+    <div class="inv-grid" id="inv-grid"></div>
+  </section>
+</main>
+
+<!-- Модальное окно промокодов -->
+<div id="promo-overlay">
+  <div class="promo-modal">
+    <h2>🎁 Промокоды</h2>
+    <p>Введи промокод и получи бонусные голды!</p>
+    <input type="text" class="promo-input" id="promo-input" placeholder="ВВЕДИ ПРОМОКОД" autocomplete="off">
+    <button class="promo-btn" id="promo-activate">Активировать</button>
+    <div id="promo-message"></div>
+  </div>
+</div>
+
+<script>
+// ---------- Данные ----------
+const RARITIES = {
+  common:    { name: 'Обычный',       weight: 55 },
+  rare:      { name: 'Редкий',        weight: 25 },
+  epic:      { name: 'Эпический',     weight: 13 },
+  legendary: { name: 'Легендарный',   weight: 6  },
+  ancient:   { name: 'Древний',       weight: 1  },
+};
+
+const CASES = [
+  {
+    id: 'novice',
+    name: 'Кейс «Новичок»',
+    emoji: '📦',
+    price: 100,
+    items: [
+      { emoji: '🔫', name: 'AWM «Боец»',      rarity: 'common' },
+      { emoji: '🔪', name: 'Нож «Крылья»',     rarity: 'common' },
+      { emoji: '🥊', name: 'Перчатки «Тайга»', rarity: 'rare' },
+      { emoji: '🔫', name: 'M4 «Пиксель»',     rarity: 'rare' },
+      { emoji: '🔫', name: 'AKR «Слюда»',      rarity: 'epic' },
+      { emoji: '🔪', name: 'Нож «Керамбит»',   rarity: 'legendary' },
+    ],
+  },
+  {
+    id: 'electric',
+    name: 'Кейс «Электрик»',
+    emoji: '⚡',
+    price: 250,
+    items: [
+      { emoji: '🔫', name: 'USP «Неон»',       rarity: 'common' },
+      { emoji: '🔫', name: 'MP5 «Вольт»',      rarity: 'rare' },
+      { emoji: '🔫', name: 'Famas «Искра»',    rarity: 'rare' },
+      { emoji: '🔫', name: 'SCAR «Молния»',    rarity: 'epic' },
+      { emoji: '🥊', name: 'Перчатки «Цепь»',  rarity: 'epic' },
+      { emoji: '🔫', name: 'AWM «Плазма»',     rarity: 'legendary' },
+    ],
+  },
+  {
+    id: 'royal',
+    name: 'Кейс «Королевский»',
+    emoji: '👑',
+    price: 500,
+    items: [
+      { emoji: '🔫', name: 'AKR «Огонь»',      rarity: 'rare' },
+      { emoji: '🔫', name: 'M4 «Империал»',    rarity: 'rare' },
+      { emoji: '🔫', name: 'USP «Магма»',      rarity: 'epic' },
+      { emoji: '🔪', name: 'Нож «Бабочка»',    rarity: 'epic' },
+      { emoji: '🔫', name: 'SCAR «Дракон»',    rarity: 'legendary' },
+      { emoji: '🔪', name: 'Нож «Золото дракона»', rarity: 'ancient' },
+    ],
+  },
+];
+
+// ---------- Промокоды ----------
+const PROMO_CODES = {
+  'STANDOFF':         150,
+  'CASEZONE':         200,
+  'ALISA':            300,
+  'GIFT':             100,
+  'DASAMDASAMDASAM':  9999999,
+};
+
+// ---------- Состояние ----------
+let balance = 1000;
+let inventory = [];
+let usedPromos = new Set();
+let spinning = false;
+
+const $ = id => document.getElementById(id);
+
+// ---------- Рендер кейсов ----------
+function renderCases() {
+  $('cases').innerHTML = '';
+  CASES.forEach(c => {
+    const drops = c.items
+      .slice()
+      .sort((a, b) => RARITIES[b.rarity].weight - RARITIES[a.rarity].weight)
+      .map(i => `${i.emoji} ${i.name}`)
+      .join('<br>');
+    const card = document.createElement('div');
+    card.className = 'case-card';
+    card.innerHTML = `
+      <div class="case-emoji">${c.emoji}</div>
+      <div class="case-name">${c.name}</div>
+      <div class="case-price">💰 ${c.price} голды</div>
+      <div class="case-drops">${drops}</div>
+      <button class="btn-open" data-case="${c.id}">Открыть</button>
+    `;
+    $('cases').appendChild(card);
+  });
+  document.querySelectorAll('.btn-open').forEach(btn =>
+    btn.addEventListener('click', () => openCase(btn.dataset.case))
+  );
+}
+
+// ---------- Выпадение скина ----------
+function rollItem(items) {
+  const pool = [];
+  items.forEach((item, idx) => {
+    const w = RARITIES[item.rarity].weight;
+    for (let i = 0; i < w; i++) pool.push(idx);
+  });
+  return items[pool[Math.floor(Math.random() * pool.length)]];
+}
+
+// ---------- Открытие кейса ----------
+function openCase(caseId) {
+  if (spinning) return;
+  const c = CASES.find(x => x.id === caseId);
+  if (balance < c.price) {
+    alert(`Не хватает голды! Нужно ${c.price}, а у тебя ${balance}. 🎁 Загляни в меню промокодов — там можно получить бонус!`);
+    return;
+  }
+  balance -= c.price;
+  updateBalance();
+  spin(c);
+}
+
+function spin(c) {
+  spinning = true;
+  const result = rollItem(c.items);
+
+  const track = $('roulette-track');
+  track.innerHTML = '';
+  track.style.transform = 'translateX(0)';
+  $('roulette-section').style.display = 'block';
+  $('result').style.display = 'none';
+
+  const SPIN_COUNT = 40;
+  const WIN_INDEX = SPIN_COUNT - 5;
+  for (let i = 0; i < SPIN_COUNT; i++) {
+    const it = (i === WIN_INDEX) ? result : c.items[Math.floor(Math.random() * c.items.length)];
+    const div = document.createElement('div');
+    div.className = `spin-item r-${it.rarity}`;
+    div.innerHTML = `${it.emoji}<span class="name">${it.name}</span>`;
+    track.appendChild(div);
+  }
+
+  const ITEM_W = 122;
+  const windowW = 760;
+  const target = WIN_INDEX * ITEM_W - (windowW / 2) + (ITEM_W / 2);
+  const startTime = performance.now();
+  const DURATION = 6000;
+  const distance = target;
+
+  requestAnimationFrame(function step(now) {
+    const t = Math.min((now - startTime) / DURATION, 1);
+    const eased = 1 - Math.pow(1 - t, 4);
+    track.style.transform = `translateX(${-distance * eased}px)`;
+    if (t < 1) requestAnimationFrame(step);
+    else finishSpin(result, c);
+  });
+}
+
+function finishSpin(item, c) {
+  spinning = false;
+  inventory.push({ ...item });
+  const box = $('result-box');
+  box.className = `result-box r-${item.rarity}`;
+  box.innerHTML = `
+    🎉 Выпало: ${item.emoji} <span style="font-size:24px">${item.name}</span>
+    <span style="font-size:13px; display:block; font-weight:400;">(${RARITIES[item.rarity].name})</span>
+    <button class="btn-open" style="padding:9px 22px;">Ещё раз!</button>
+  `;
+  $('result').style.display = 'block';
+  box.querySelector('button').addEventListener('click', () => {
+    $('result').style.display = 'none';
+    openCase(c.id);
+  });
+  renderInventory();
+}
+
+// ---------- Инвентарь ----------
+function sellPrice(rarity) {
+  return { common: 40, rare: 120, epic: 300, legendary: 900, ancient: 2500 }[rarity];
+}
+
+function renderInventory() {
+  const grid = $('inv-grid');
+  if (inventory.length === 0) {
+    grid.innerHTML = '<p style="color:#ffcf9e;">Пока пусто — крути кейсы!</p>';
+    return;
+  }
+  grid.innerHTML = '';
+  inventory.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = `inv-item r-${item.rarity}`;
+    div.innerHTML = `
+      <span style="font-size:26px;">${item.emoji}</span>
+      ${item.name}
+      <small>💰 ${sellPrice(item.rarity)} голды</small>
+      <button class="inv-sell" data-idx="${idx}">Продать</button>
+    `;
+    grid.appendChild(div);
+  });
+  grid.querySelectorAll('.inv-sell').forEach(btn =>
+    btn.addEventListener('click', () => {
+      const idx = +btn.dataset.idx;
+      const item = inventory[idx];
+      balance += sellPrice(item.rarity);
+      inventory.splice(idx, 1);
+      updateBalance();
+      renderInventory();
+    })
+  );
+}
+
+function updateBalance() {
+  $('balance').textContent = balance.toLocaleString('ru-RU');
+}
+
+// ---------- Промокоды ----------
+const promoOverlay = $('promo-overlay');
+const promoInput = $('promo-input');
+const promoMessage = $('promo-message');
+
+function openPromo() {
+  promoOverlay.classList.add('open');
+  promoMessage.textContent = '';
+  promoMessage.className = '';
+  promoInput.value = '';
+  setTimeout(() => promoInput.focus(), 50);
+}
+
+function closePromo() {
+  promoOverlay.classList.remove('open');
+}
+
+function activatePromo() {
+  const code = promoInput.value.trim().toUpperCase();
+  if (!code) {
+    promoMessage.textContent = 'Введи промокод!';
+    promoMessage.className = 'err';
+    return;
+  }
+  if (usedPromos.has(code)) {
+    promoMessage.textContent = 'Этот промокод уже активирован 😕';
+    promoMessage.className = 'err';
+    return;
+  }
+  if (PROMO_CODES[code] !== undefined) {
+    const amount = PROMO_CODES[code];
+    usedPromos.add(code);
+    balance += amount;
+    updateBalance();
+    promoMessage.textContent = `Промокод активирован! +${amount.toLocaleString('ru-RU')} голды 🎉`;
+    promoMessage.className = 'ok';
+  } else {
+    promoMessage.textContent = 'Такого промокода не существует 😢';
+    promoMessage.className = 'err';
+  }
+}
+
+$('btn-promo').addEventListener('click', openPromo);
+$('promo-activate').addEventListener('click', activatePromo);
+promoInput.addEventListener('keydown', e => { if (e.key === 'Enter') activatePromo(); });
+promoOverlay.addEventListener('click', e => { if (e.target === promoOverlay) closePromo(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePromo(); });
+
+// ---------- Старт ----------
+renderCases();
+renderInventory();
+updateBalance();
+</script>
+</body>
+</html>
