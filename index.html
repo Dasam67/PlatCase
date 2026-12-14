@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlatCase — Кейсы Standoff 2</title>
+<style>
+  :root{
+    --bg:#1a0d08; --bg2:#241209; --card:#2a150c; --card2:#33190e;
+    --red:#e8352a; --orange:#ff7a18; --yellow:#ffc531; --gold:#ffd257;
+    --text:#fff3ec; --muted:#b99a8a; --line:rgba(255,138,60,.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Roboto,Arial,sans-serif;min-height:100vh;padding-bottom:90px}
+  body::before{content:"";position:fixed;inset:0;background:
+    radial-gradient(600px 300px at 20% -5%, rgba(232,53,42,.16), transparent),
+    radial-gradient(700px 350px at 90% 10%, rgba(255,122,24,.12), transparent);pointer-events:none;z-index:0}
+  .wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 14px}
+
+  /* ---------- HEADER ---------- */
+  header{display:flex;align-items:center;gap:10px;padding:14px 0}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:.5px;
+    background:linear-gradient(90deg,var(--yellow),var(--orange),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo .box{font-size:22px;-webkit-text-fill-color:initial;filter:drop-shadow(0 0 8px rgba(255,122,24,.6))}
+  .hbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);
+    width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:.2s}
+  .hbtn:hover{background:var(--card2)}
+  .balance{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:8px 12px;font-weight:700;font-size:16px}
+  .coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--gold) 55%,#c98a1b);
+    box-shadow:0 0 6px rgba(255,210,87,.7)}
+  .promo-btn{background:linear-gradient(90deg,var(--orange),var(--red));border:none;border-radius:12px;color:#fff;
+    padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+  .spacer{flex:1}
+
+  /* ---------- LIVE ---------- */
+  .live-row{display:flex;gap:12px;align-items:stretch;margin:6px 0 18px}
+  .live-info{min-width:110px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+  .live-title{color:var(--yellow);font-weight:800;letter-spacing:2px;font-size:18px}
+  .live-sub{color:var(--muted);font-size:12px}
+  .live-online{color:#59d98c;font-size:12px;font-weight:600}
+  .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#59d98c;margin-right:5px;animation:pulse 1.5s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  .live-cards{display:flex;gap:10px;overflow-x:auto;flex:1;scrollbar-width:none}
+  .live-cards::-webkit-scrollbar{display:none}
+  .live-card{min-width:150px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
+    border-radius:14px;padding:10px;animation:dropIn .5s ease}
+  @keyframes dropIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .live-card .tag{display:inline-block;background:rgba(0,0,0,.4);border-radius:6px;padding:2px 8px;font-size:11px;color:var(--muted);margin-bottom:6px}
+  .live-card .gun{font-size:30px;text-align:center;margin:4px 0}
+  .live-card .wep{color:var(--muted);font-size:11px}
+  .live-card .skin{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .live-bar{height:3px;border-radius:2px;margin-top:8px}
+
+  /* ---------- PREMIUM BANNER ---------- */
+  .premium{border:1px solid rgba(255,197,49,.35);border-radius:20px;overflow:hidden;display:flex;flex-wrap:wrap;
+    background:linear-gradient(120deg,#2a150c,#3d1a0a 55%,#54200a);margin-bottom:30px;box-shadow:0 10px 40px rgba(232,53,42,.15)}
+  .premium .left{flex:1 1 200px;padding:22px 20px}
+  .prem-label{color:var(--yellow);font-size:12px;letter-spacing:2px;font-weight:700;margin-bottom:10px}
+  .premium h2{font-size:26px;line-height:1.15;margin-bottom:10px}
+  .premium p{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .prem-btn{background:linear-gradient(90deg,var(--orange),var(--red));color:#fff;border:none;border-radius:14px;
+    padding:13px 26px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(232,53,42,.4)}
+  .premium .right{flex:1 1 180px;min-height:160px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(200deg,rgba(255,122,24,.25),rgba(232,53,42,.35));font-size:56px}
+
+  /* ---------- CATALOG ---------- */
+  .cat-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .kicker{color:var(--yellow);letter-spacing:3px;font-size:12px;font-weight:700}
+  .cat-title{font-size:30px;font-weight:800}
+  .cat-count{color:var(--muted);font-size:14px}
+  .search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:13px 16px;margin:14px 0 10px}
+  .search input{background:none;border:none;outline:none;color:var(--text);flex:1;font-size:15px}
+  .sort-row{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .sort-row label{color:var(--muted);font-size:13px}
+  .sort-row select{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);
+    border-radius:12px;padding:12px;font-size:14px;outline:none}
+
+  .cases{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .case-card{background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);
+    border-radius:16px;padding:14px;cursor:pointer;transition:.2s;position:relative;overflow:hidden}
+  .case-card:hover{transform:translateY(-3px);border-color:rgba(255,122,24,.45);box-shadow:0 10px 26px rgba(232,53,42,.22)}
+  .case-card .emoji{font-size:44px;text-align:center;margin:10px 0 12px;filter:drop-shadow(0 0 10px rgba(255,122,24,.45))}
+  .case-card h3{font-size:16px;margin-bottom:4px}
+  .case-card .cnt{color:var(--muted);font-size:11px;margin-bottom:10px}
+  .case-price{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:var(--gold)}
+  .case-price .coin{width:14px;height:14px}
+  .open-btn{margin-top:10px;width:100%;background:linear-gradient(90deg,var(--orange),var(--red));border:none;color:#fff;
+    border-radius:10px;padding:9px;font-weight:700;font-size:13px;cursor:pointer}
+
+  /* ---------- MODALS ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(10,4,2,.8);backdrop-filter:blur(4px);z-index:50;
+    display:none;align-items:center;justify-content:center;padding:16px}
+  .overlay.show{display:flex}
+  .modal{background:linear-gradient(170deg,var(--card2),#1f0f08);border:1px solid rgba(255,122,24,.3);
+    border-radius:20px;max-width:480px;width:100%;padding:22px;max-height:90vh;overflow-y:auto;animation:dropIn .3s ease}
+  .modal h3{font-size:20px;margin-bottom:14px;text-align:center}
+  .close-x{float:right;background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer}
+
+  /* roulette */
+  .roul-window{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--line);
+    background:rgba(0,0,0,.3);margin:10px 0}
+  .roul-window::before,.roul-window::after{content:"";position:absolute;top:0;bottom:0;width:50px;z-index:2;pointer-events:none}
+  .roul-window::before{left:0;background:linear-gradient(90deg,#1f0f08,transparent)}
+  .roul-window::after{right:0;background:linear-gradient(-90deg,#1f0f08,transparent)}
+  .roul-pointer{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--yellow);z-index:3;
+    box-shadow:0 0 12px var(--yellow)}
+  .roul-strip{display:flex;gap:8px;padding:12px;width:max-content}
+  .roul-item{width:110px;height:120px;border-radius:12px;flex:0 0 auto;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:6px;border:1px solid var(--line)}
+  .roul-item .e{font-size:32px}
+  .roul-item .n{font-size:10px;text-align:center;padding:0 4px;color:var(--text)}
+  .roul-item .r{font-size:9px;letter-spacing:1px;text-transform:uppercase}
+  .result{text-align:center;padding:14px 0 6px}
+  .result .e{font-size:52px;filter:drop-shadow(0 0 16px rgba(255,122,24,.7))}
+  .result .n{font-size:18px;font-weight:800;margin-top:6px}
+  .result .r{font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+  .m-actions{display:flex;gap:10px;margin-top:14px}
+  .m-actions button{flex:1;border:none;border-radius:12px;padding:12px;font-weight:700;font-size:14px;cursor:pointer}
+  .btn-sell{background:var(--card2);color:var(--gold);border:1px solid var(--line)!important}
+  .btn-keep{background:linear-gradient(90deg,var(--orange),var(--red));color:#fff}
+
+  /* promo */
+  .promo-input{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;
+    padding:13px 16px;color:var(--text);font-size:16px;outline:none;margin-bottom:12px;text-align:center;letter-spacing:1px}
+  .promo-input:focus{border-color:var(--orange)}
+  .btn-main{width:100%;background:linear-gradient(90deg,var(--orange),var(--red));border:none;color:#fff;
+    border-radius:12px;padding:13px;font-weight:700;font-size:15px;cursor:pointer}
+  .promo-msg{text-align:center;font-size:14px;margin-top:12px;min-height:18px}
+  .promo-msg.ok{color:#59d98c}.promo-msg.err{color:#ff6b5e}
+  .used-list{margin-top:14px;font-size:12px;color:var(--muted);text-align:center}
+
+  /* inventory */
+  .inv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .inv-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .inv-item .e{font-size:34px}
+  .inv-item .n{font-size:12px;font-weight:600;margin-top:6px}
+  .inv-item .p{font-size:12px;color:var(--gold);margin-top:4px}
+  .empty{text-align:center;color:var(--muted);padding:40px 0}
+
+  /* bottom nav */
+  nav{position:fixed;bottom:0;left:0;right:0;background:rgba(26,13,8,.95);border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;align-items:flex-end;padding:8px 4px 14px;z-index:40;backdrop-filter:blur(10px)}
+  .nav-btn{background:none;border:none;color:var(--muted);font-size:11px;display:flex;flex-direction:column;
+    align-items:center;gap:3px;cursor:pointer;padding:4px 10px}
+  .nav-btn .ic{font-size:20px}
+  .nav-btn.active{color:var(--yellow)}
+  .nav-plus{width:54px;height:54px;border-radius:18px;background:linear-gradient(90deg,var(--orange),var(--red));
+    border:none;color:#fff;font-size:26px;cursor:pointer;margin-bottom:4px;box-shadow:0 6px 18px rgba(232,53,42,.45);
+    transform:translateY(-14px)}
+
+  .toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:var(--card2);
+    border:1px solid var(--line);border-radius:12px;padding:10px 18px;font-size:14px;z-index:99;
+    animation:dropIn .3s ease;white-space:nowrap}
+
+  @media(max-width:420px){.cases{grid-template-columns:1fr 1fr}.promo-btn{display:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="box">🧰</span> PlatCase</div>
+    <div class="spacer"></div>
+    <button class="hbtn" title="Уведомления">🔔</button>
+    <div class="balance"><span id="balance">1000</span><span class="coin"></span></div>
+    <button class="hbtn" id="plusTop" title="Пополнить">＋</button>
+    <button class="promo-btn" onclick="openPromo()">🎁 Промокод</button>
+    <button class="hbtn" title="Профиль">😎</button>
+  </header>
+
+  <!-- LIVE -->
+  <div class="live-row">
+    <div class="live-info">
+      <div class="live-title">LIVE</div>
+      <div class="live-sub">Последние дропы</div>
+      <div class="live-online"><span class="live-dot"></span><span id="onlineCnt">3</span> онлайн</div>
+    </div>
+    <div class="live-cards" id="liveCards"></div>
+  </div>
+
+  <!-- PREMIUM -->
+  <div class="premium">
+    <div class="left">
+      <div class="prem-label">PLATCASE+ · PREMIUM</div>
+      <h2>Открой<br>больше<br>возможностей</h2>
+      <p>Ускоренные открытия кейсов и exclusive-дропы.</p>
+      <button class="prem-btn" onclick="toast('PlatCase+ скоро появится!')">Купить PlatCase+</button>
+    </div>
+    <div class="right">🪙👑</div>
+  </div>
+
+  <!-- CATALOG -->
+  <div class="cat-head">
+    <div>
+      <div class="kicker">ВЫБИРАЙ СВОЙ ДРОП</div>
+      <div class="cat-title">Каталог кейсов</div>
+    </div>
+    <div class="cat-count">3 кейса</div>
+  </div>
+
+  <div class="search">🔎 <input id="searchBox" placeholder="Найти кейс по названию" oninput="renderCases()"></div>
+  <div class="sort-row">
+    <label>Сортировка</label>
+    <select id="sortSel" onchange="renderCases()">
+      <option value="def">По умолчанию</option>
+      <option value="cheap">Сначала дешёвые</option>
+      <option value="exp">Сначала дорогие</option>
+    </select>
+  </div>
+
+  <div class="cases" id="caseGrid"></div>
+</div>
+
+<!-- ROULETTE MODAL -->
+<div class="overlay" id="roulOverlay">
+  <div class="modal">
+    <button class="close-x" onclick="closeRoul()">✕</button>
+    <h3 id="roulCaseName">Кейс</h3>
+    <div class="roul-window">
+      <div class="roul-pointer"></div>
+      <div class="roul-strip" id="roulStrip"></div>
+    </div>
+    <div class="result" id="roulResult" style="display:none"></div>
+    <div class="m-actions" id="roulActions" style="display:none">
+      <button class="btn-sell" id="sellBtn">Продать</button>
+      <button class="btn-keep" onclick="closeRoul()">Ещё раз</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROMO MODAL -->
+<div class="overlay" id="promoOverlay">
+  <div class="modal">
+    <button class="close-x" onclick="closePromo()">✕</button>
+    <h3>🎁 Ввести промокод</h3>
+    <input class="promo-input" id="promoInput" placeholder="Введите код" onkeydown="if(event.key==='Enter')applyPromo()">
+    <button class="btn-main" onclick="applyPromo()">Активировать</button>
+    <div class="promo-msg" id="promoMsg"></div>
+    <div class="used-list" id="usedList"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav>
+  <button class="nav-btn active" data-view="home" onclick="setView('home')"><span class="ic">🏠</span>Главная</button>
+  <button class="nav-btn" data-view="promo" onclick="openPromo()"><span class="ic">🎁</span>Промокод</button>
+  <button class="nav-plus" onclick="toast('Пополнение скоро!')">＋</button>
+  <button class="nav-btn" data-view="inv" onclick="setView('inv')"><span class="ic">🎒</span>Инвентарь</button>
+  <button class="nav-btn" onclick="toast('Профиль в разработке')"><span class="ic">👤</span>Профиль</button>
+</nav>
+
+<script>
+/* ================= ДАННЫЕ ================= */
+const PROMO_CODES = {
+  'STANDOFF': 150,
+  'PLATCASE': 200,
+  'ALISA':    300,
+  'GIFT':     100,
+  'DASAMDASAMDASAM': 9999999
+};
+
+const RARITY = {
+  common:    {name:'Обычный',      color:'#8a9bb0', w:55},
+  rare:      {name:'Редкий',       color:'#3fa7ff', w:25},
+  epic:      {name:'Эпический',    color:'#b45cff', w:13},
+  legendary: {name:'Легендарный',  color:'#ffc531', w:6},
+  ancient:   {name:'Древний',      color:'#e8352a', w:1}
+};
+
+const CASES = [
+  {id:'starter', name:'Новичок',   emoji:'📦', price:100, items:[
+    {emoji:'🔫', wep:'AWP',    skin:'Дракончик',     rarity:'common'},
+    {emoji:'🔫', wep:'AKR',    skin:'Пёс',           rarity:'common'},
+    {emoji:'🔪', wep:'Нож',    skin:'Керамбит',      rarity:'rare'},
+    {emoji:'🔫', wep:'M4',     skin:'Молния',        rarity:'rare'},
+    {emoji:'🔫', wep:'AKR',    skin:'Пламя',         rarity:'epic'},
+    {emoji:'🔪', wep:'Нож',    skin:'Бабочка',       rarity:'epic'},
+    {emoji:'🔫', wep:'AWP',    skin:'Азимут',        rarity:'legendary'},
+    {emoji:'🔪', wep:'Нож',    skin:'Клык дракона',  rarity:'ancient'}
+  ]},
+  {id:'electric', name:'Электрик', emoji:'⚡', price:250, items:[
+    {emoji:'🔫', wep:'AKR',    skin:'Тесла',         rarity:'rare'},
+    {emoji:'🔫', wep:'UMP',    skin:'Разряд',        rarity:'common'},
+    {emoji:'🔪', wep:'Нож',    skin:'Ток',           rarity:'rare'},
+    {emoji:'🔫', wep:'M4',     skin:'Статик',        rarity:'epic'},
+    {emoji:'🔫', wep:'AKR',    skin:'Громовержец',   rarity:'epic'},
+    {emoji:'🔫', wep:'AWP',    skin:'Ионная буря',   rarity:'legendary'},
+    {emoji:'🔪', wep:'Нож',    skin:'Молот Тора',    rarity:'legendary'},
+    {emoji:'🔫', wep:'AKR',    skin:'Нейро-импульс', rarity:'ancient'}
+  ]},
+  {id:'royal', name:'Королевский', emoji:'👑', price:500, items:[
+    {emoji:'🔫', wep:'AKR',    skin:'Монарх',        rarity:'epic'},
+    {emoji:'🔫', wep:'M4',     skin:'Корона',        rarity:'epic'},
+    {emoji:'🔫', wep:'AWP',    skin:'Регалия',       rarity:'legendary'},
+    {emoji:'🔪', wep:'Нож',    skin:'Скипетр',       rarity:'legendary'},
+    {emoji:'🔫', wep:'AKR',    skin:'Золотой феникс',rarity:'legendary'},
+    {emoji:'🔫', wep:'AWP',    skin:'Император',     rarity:'ancient'},
+    {emoji:'🔪', wep:'Нож',    skin:'Клык древних',  rarity:'ancient'},
+    {emoji:'🔫', wep:'M4',     skin:'Бог солнца',    rarity:'ancient'}
+  ]}
+];
+
+const LIVE_NAMES = ['Женя','Артём','Кирилл','Даня','Макс','Влад','Соня','Лиза','Тимур','Никита'];
+const SELL_MULT = {common:20, rare:60, epic:150, legendary:400, ancient:1200};
+
+/* ================= СОСТОЯНИЕ ================= */
+let balance = parseInt(localStorage.getItem('pc_balance')) || 1000;
+let usedPromos = JSON.parse(localStorage.getItem('pc_promos') || '[]');
+let inventory = JSON.parse(JSON.parse(localStorage.getItem('pc_inv') || '""'.slice(0,0) + '[]') || '[]');
+let currentCase = null, lastDrop = null;
+
+/* ================= УТИЛИТЫ ================= */
+function save(){ localStorage.setItem('pc_balance',balance); localStorage.setItem('pc_promos',JSON.stringify(usedPromos)); localStorage.setItem('pc_inv',JSON.stringify(inventory)); }
+function fmt(n){ return n.toLocaleString('ru-RU'); }
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
+function rollRarity(items){
+  const total = items.reduce((s,i)=>s+RARITY[i.rarity].w,0);
+  let r = Math.random()*total;
+  for(const it of items){ r -= RARITY[it.rarity].w; if(r<=0) return it; }
+  return items[items.length-1];
+}
+
+/* ================= РЕНДЕР КАТАЛОГА ================= */
+function renderCases(){
+  const q = (document.getElementById('searchBox').value||'').toLowerCase();
+  const sort = document.getElementById('sortSel').value;
+  let list = CASES.filter(c=>c.name.toLowerCase().includes(q));
+  if(sort==='cheap') list = [...list].sort((a,b)=>a.price-b.price);
+  if(sort==='exp')   list = [...list].sort((a,b)=>b.price-a.price);
+  document.getElementById('caseGrid').innerHTML = list.map(c=>`
+    <div class="case-card" onclick="openCase('${c.id}')">
+      <h3>${c.name}</h3>
+      <div class="cnt">${c.items.length} предметов</div>
+      <div class="emoji">${c.emoji}</div>
+      <div class="case-price"><span class="coin"></span>${fmt(c.price)}</div>
+      <button class="open-btn" onclick="event.stopPropagation();openCase('${c.id}')">Открыть</button>
+    </div>`).join('') || '<div class="empty">Ничего не найдено 🔍</div>';
+}
+
+/* ================= КЕЙС + РУЛЕТКА ================= */
+function openCase(id){
+  const c = CASES.find(x=>x.id===id);
+  if(!c) return;
+  if(balance < c.price){ toast('Не хватает голды! Попробуй промокод 🎁'); openPromo(); return; }
+  balance -= c.price; save(); updateBalance();
+  currentCase = c;
+  const strip = document.getElementById('roulStrip');
+  const winner = rollRarity(c.items);
+  const seq = [];
+  for(let i=0;i<40;i++) seq.push(c.items[Math.floor(Math.random()*c.items.length)]);
+  const winIdx = 34;
+  seq[winIdx] = winner;
+  strip.innerHTML = seq.map(it=>{
+    const r = RARITY[it.rarity];
+    return `<div class="roul-item" style="background:linear-gradient(170deg,${r.color}22,${r.color}0a);border-color:${r.color}66">
+      <div class="e">${it.emoji}</div><div class="n">${it.skin}</div>
+      <div class="r" style="color:${r.color}">${r.name}</div></div>`;
+  }).join('');
+  document.getElementById('roulCaseName').textContent = c.emoji + ' ' + c.name;
+  document.getElementById('roulResult').style.display='none';
+  document.getElementById('roulActions').style.display='none';
+  document.getElementById('roulOverlay').classList.add('show');
+  const ITEM_W = 118;
+  const target = winIdx*ITEM_W - (strip.parentElement.clientWidth/2 - ITEM_W/2) + Math.random()*40-20;
+  strip.style.transition = 'none';
+  strip.style.transform = 'translateX(0)';
+  void strip.offsetWidth;
+  strip.style.transition = 'transform 6s cubic-bezier(.12,.72,.09,1)';
+  strip.style.transform = `translateX(-${target}px)`;
+  setTimeout(()=>{
+    lastDrop = winner;
+    const res = document.getElementById('roulResult');
+    const r = RARITY[winner.rarity];
+    res.innerHTML = `<div class="e">${winner.emoji}</div><div class="n">${winner.wep} | ${winner.skin}</div>
+      <div class="r" style="color:${r.color}">${r.name}</div>`;
+    res.style.display='block';
+    document.getElementById('roulActions').style.display='flex';
+    document.getElementById('sellBtn').textContent = 'Продать за ' + SELL_MULT[winner.rarity] + ' 💰';
+    if(winner.rarity==='ancient') toast('🔥 ДРЕВНИЙ ДРОП! 🔥');
+  }, 6100);
+}
+function closeRoul(){ document.getElementById('roulOverlay').classList.remove('show'); }
+function sellDrop(){
+  if(lastDrop){
+    balance += SELL_MULT[lastDrop.rarity]; save(); updateBalance();
+    toast('+' + SELL_MULT[lastDrop.rarity] + ' голды 💰');
+  }
+  closeRoul();
+}
+document.getElementById('sellBtn').addEventListener('click', sellDrop);
+
+/* ================= LIVE ================= */
+function addLiveDrop(){
+  const c = CASES[Math.floor(Math.random()*CASES.length)];
+  const it = rollRarity(c.items);
+  const r = RARITY[it.rarity];
+  const name = LIVE_NAMES[Math.floor(Math.random()*LIVE_NAMES.length)];
+  const card = document.createElement('div');
+  card.className='live-card';
+  card.innerHTML = `<span class="tag">${name}</span><div class="gun">${it.emoji}</div>
+    <div class="wep">${it.wep}</div><div class="skin" style="color:${r.color}">${it.skin}</div>
+    <div class="live-bar" style="background:linear-gradient(90deg,${r.color},transparent)"></div>`;
+  const box = document.getElementById('liveCards');
+  box.prepend(card);
+  while(box.children.length>6) box.lastChild.remove();
+  document.getElementById('onlineCnt').textContent = 3+Math.floor(Math.random()*20);
+}
+setInterval(addLiveDrop, 6000);
+for(let i=0;i<4;i++) addLiveDrop();
+
+/* ================= ПРОМОКОДЫ ================= */
+function openPromo(){
+  document.getElementById('promoOverlay').classList.add('show');
+  document.getElementById('promoMsg').textContent='';
+  renderUsed();
+  setTimeout(()=>document.getElementById('promoInput').focus(),100);
+}
+function closePromo(){ document.getElementById('promoOverlay').classList.remove('show'); }
+function renderUsed(){
+  document.getElementById('usedList').textContent =
+    usedPromos.length ? 'Активировано кодов: ' + usedPromos.length : 'Пока ни одного кода не активировано';
+}
+function applyPromo(){
+  const input = document.getElementById('promoInput');
+  const code = input.value.trim().toUpperCase();
+  const msg = document.getElementById('promoMsg');
+  if(!code) return;
+  if(!(code in PROMO_CODES)){
+    msg.className='promo-msg err'; msg.textContent='Такого промокода не существует 😔';
+    return;
+  }
+  if(usedPromos.includes(code)){
+    msg.className='promo-msg err'; msg.textContent='Этот промокод уже активирован';
+    return;
+  }
+  usedPromos.push(code);
+  balance += PROMO_CODES[code];
+  save(); updateBalance();
+  msg.className='promo-msg ok';
+  msg.textContent = '+' + fmt(PROMO_CODES[code]) + ' голды! 🎉';
+  input.value=''; renderUsed();
+  if(code==='DASAMDASAMDASAM') toast('💥 СЕКРЕТНЫЙ КОД АКТИВИРОВАН! 💥');
+}
+
+/* ================= ИНВЕНТАРЬ / ВИДЫ ================= */
+function updateBalance(){ document.getElementById('balance').textContent = fmt(balance); }
+function setView(v){
+  document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
+  if(v==='home'){ location.hash=''; document.body.scrollTop=0; }
+}
+document.getElementById('plusTop').addEventListener('click', ()=>openPromo());
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeRoul(); closePromo(); } });
+
+/* ================= СТАРТ ================= */
+renderCases();
+updateBalance();
+</script>
+</body>
+</html>
