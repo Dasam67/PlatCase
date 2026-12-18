@@ -612,7 +612,6 @@ function todayStr(){return new Date().toDateString();}
 function saveCode(){try{return btoa(unescape(encodeURIComponent(JSON.stringify(S))));}catch(e){return'';}}
 
 /* ===== FIREBASE ===== */
-var firebaseConfig={apiKey:'AIzaSyCO_xSxJAeb72CNhXxMgwWjBLwadKByztU',authDomain:'platcase-830d9.firebaseapp.com',projectId:'platcase-830d9',storageBucket:'platcase-830d9.firebasestorage.app',messagingSenderId:'587282599205',appId:'1:587282599205:web:72ceb1c351fdae8b919ecc',measurementId:'G-ZC3E5QT1CY'};
 var FB={ok:false,auth:null,db:null};
 try{firebase.initializeApp(firebaseConfig);FB.auth=firebase.auth();FB.db=firebase.database();FB.ok=true;}catch(e){}
 var cloudT=null;
