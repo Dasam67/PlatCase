@@ -37,4 +37,112 @@
   }
   .card h2 { font-size:18px; margin-bottom:6px; color:#f4f7fb; }
   .card p  { font-size:13px; color:#8a97ad; margin-bottom:16px; }
-  .promoRow { display:flex;
+  .promoRow { display:flex; gap:8px; }
+  .promoRow input {
+    flex:1; background:#0d1220; border:1px solid #2a3550; color:#e6ebf2;
+    border-radius:12px; padding:12px 14px; font-size:15px; outline:none;
+    text-transform:uppercase; letter-spacing:1px;
+  }
+  .promoRow input:focus { border-color:#5f7fbf; }
+  .promoRow button {
+    background:linear-gradient(135deg,#a8b8d8,#e7edf7); color:#0b0e14;
+    border:none; border-radius:12px; padding:12px 18px; font-weight:bold;
+    font-size:14px; cursor:pointer;
+  }
+  .promoRow button:active { transform:scale(.97); }
+  #promoMsg { margin-top:12px; font-size:14px; min-height:18px; }
+  .ok  { color:#7ef0b0; }
+  .err { color:#ff8f8f; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">PlatCase</div>
+  <div class="bal" id="bal">0 🪙</div>
+  <div class="auth">
+    <button class="btnG" id="btnG">Google</button>
+    <button class="btnA" id="btnA">Гость</button>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Промокоды</h2>
+    <p>Введи промокод и получи монеты на баланс</p>
+    <div class="promoRow">
+      <input id="promoInput" placeholder="ПРОМОКОД" maxlength="24">
+      <button id="promoBtn">Активировать</button>
+    </div>
+    <div id="promoMsg"></div>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCO_xSxJAeb72CNhXxMgwWjBLwadKByztU",
+    authDomain: "platcase-830d9.firebaseapp.com",
+    databaseURL: "https://platcase-830d9-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "platcase-830d9",
+    storageBucket: "platcase-830d9.firebasestorage.app",
+    messagingSenderId: "587282599205",
+    appId: "1:587282599205:web:72ceb1c351fdae8b919ecc",
+    measurementId: "G-ZC3E5QT1CY"
+  };
+  firebase.initializeApp(firebaseConfig);
+
+  const auth = firebase.auth();
+  const db = firebase.database();
+
+  let balance = 0, currentUser = null;
+  const balEl = document.getElementById('bal');
+
+  function renderBal() { balEl.textContent = balance + ' 🪙'; }
+
+  const btnG = document.getElementById('btnG');
+  const btnA = document.getElementById('btnA');
+  btnG.onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+    .catch(e => alert('Ошибка входа: ' + e.code));
+  btnA.onclick = () => auth.signInAnonymously()
+    .catch(e => alert('Ошибка входа: ' + e.code));
+
+  auth.onAuthStateChanged(user => {
+    if (!user) return;
+    currentUser = user;
+    btnG.style.display = 'none';
+    btnA.style.display = 'none';
+    db.ref('users/' + user.uid + '/balance').on('value', s => {
+      balance = s.val() || 0; renderBal();
+    });
+  });
+
+  const msg = document.getElementById('promoMsg');
+  function show(t, cls) { msg.textContent = t; msg.className = cls; }
+
+  async function activatePromo() {
+    if (!currentUser) { show('Сначала войди на сайте', 'err'); return; }
+    const code = document.getElementById('promoInput').value.trim().toUpperCase();
+    if (!code) { show('Введи промокод', 'err'); return; }
+
+    const snap = await db.ref('promoCodes/' + code).get();
+    if (!snap.exists()) { show('Такого промокода нет', 'err'); return; }
+    const reward = snap.val().reward || snap.val();
+
+    const used = await db.ref('users/' + currentUser.uid + '/usedCodes/' + code).get();
+    if (used.val()) { show('Ты уже использовал этот код', 'err'); return; }
+
+    await db.ref('users/' + currentUser.uid + '/usedCodes/' + code).set(Date.now());
+    await db.ref('users/' + currentUser.uid + '/balance').set(balance + reward);
+    show('+' + reward + ' монет 🎉', 'ok');
+    document.getElementById('promoInput').value = '';
+  }
+  document.getElementById('promoBtn').onclick = activatePromo;
+  document.getElementById('promoInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') activatePromo();
+  });
+</script>
+</body>
+</html>
